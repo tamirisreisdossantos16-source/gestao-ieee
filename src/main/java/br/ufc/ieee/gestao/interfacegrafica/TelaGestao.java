@@ -14,6 +14,7 @@ import java.awt.GridLayout;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import br.ufc.ieee.gestao.modelo.Demanda;
 import javax.swing.*;
@@ -94,7 +95,7 @@ public class TelaGestao extends JFrame {
             botao(painel, "Criar demanda", () -> {
                 String[] dados = formulario("Criar demanda", "Matrícula do responsável", "Título", "Descrição", "Prazo (AAAA-MM-DD)");
                 if (dados == null) return;
-                demandas.criar(matricula, comite, dados[0], dados[1], dados[2], LocalDate.parse(dados[3]));
+                demandas.criar(matricula, comite, dados[0], dados[1], dados[2], converterData(dados[3]));
                 saida.append("Demanda criada.\n");
             });
             botao(painel, "Concluir com feedback", () -> {
@@ -115,7 +116,7 @@ public class TelaGestao extends JFrame {
         botao(painel, "Registrar reunião", () -> {
             String[] dados = formulario("Registrar reunião", "Data (AAAA-MM-DD)", "Pauta");
             if (dados == null) return;
-            reunioes.registrarReuniao(matricula, comite, LocalDate.parse(dados[0]), dados[1]);
+            reunioes.registrarReuniao(matricula, comite, converterData(dados[0]), dados[1]);
             saida.append("Reunião registrada.\n");
         });
         botao(painel, "Listar reuniões", () -> {
@@ -195,5 +196,13 @@ public class TelaGestao extends JFrame {
     }
 
     private long numero(String mensagem) { return Long.parseLong(pedir(mensagem)); }
-    private LocalDate data(String mensagem) { return LocalDate.parse(pedir(mensagem + " (AAAA-MM-DD)")); }
+    private LocalDate data(String mensagem) { return converterData(pedir(mensagem + " (AAAA-MM-DD)")); }
+
+    private LocalDate converterData(String texto) {
+        try {
+            return LocalDate.parse(texto);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("Data inválida. Use o formato AAAA-MM-DD.");
+        }
+    }
 }
