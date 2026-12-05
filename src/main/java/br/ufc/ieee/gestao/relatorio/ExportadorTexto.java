@@ -12,7 +12,10 @@ public class ExportadorTexto implements Exportavel {
         for (RelatorioTrimestral.FrequenciaMembro f : relatorio.frequencias()) {
             texto.append(f.matricula()).append(" - presentes: ")
                 .append(f.presencas()).append(", faltas: ").append(f.faltas())
-                .append(", justificadas: ").append(f.faltasJustificadas()).append('\n');
+                .append(", justificadas: ").append(f.faltasJustificadas());
+            if (f.temFrequencia()) texto.append(String.format(java.util.Locale.ROOT, ", frequencia: %.2f%%", f.percentualFrequencia()));
+            else texto.append(", frequencia: sem dados para calculo");
+            texto.append('\n');
         }
         if (relatorio.frequencias().isEmpty()) texto.append("Nenhuma presença registrada.\n");
         texto.append("\nFeedbacks registrados:\n");

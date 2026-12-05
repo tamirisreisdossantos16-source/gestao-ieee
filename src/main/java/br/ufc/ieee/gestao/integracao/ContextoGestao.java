@@ -4,6 +4,11 @@ import br.ufc.ieee.gestao.interfacegrafica.TelaGestao;
 import br.ufc.ieee.gestao.relatorio.RelatorioTrimestralService;
 import br.ufc.ieee.gestao.servico.GestaoDemandasService;
 import br.ufc.ieee.gestao.servico.GestaoReunioesService;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import javax.swing.SwingUtilities;
 
 /** Reune os serviços usados pelas telas de demandas, reuniões e relatórios. */
@@ -53,5 +58,40 @@ public class ContextoGestao {
         throw new SecurityException("Somente assessor ou coordenador do comitê pode abrir esta tela.");
     }
 
-    // Fazer depois (Tamiris): conectar a persistência antes de fechar o programa.
+    public DadosGestao obterDados() {
+        return new DadosGestao(demandas.listarTodas(), reunioes.listarTodas(), reunioes.listarTodasPresencas());
+    }
+
+    public void restaurarDados(DadosGestao dados) {
+        if (dados == null) throw new IllegalArgumentException("Dados invalidos.");
+        // Valida tudo em serviços temporários antes de substituir os dados em uso.
+        GestaoDemandasService novasDemandas = new GestaoDemandasService(membros, comites);
+        GestaoReunioesService novasReunioes = new GestaoReunioesService(membros, comites);
+        novasDemandas.restaurar(dados.getDemandas());
+        novasReunioes.restaurar(dados.getReunioes(), dados.getPresencas());
+        demandas.restaurar(novasDemandas.listarTodas());
+        reunioes.restaurar(novasReunioes.listarTodas(), novasReunioes.listarTodasPresencas());
+    }
+
+    /** Arquivo separado para a parte de Renan; usar somente arquivos confiáveis. */
+    public void salvar(String arquivo) throws IOException {
+        try (ObjectOutputStream saida = new ObjectOutputStream(new FileOutputStream(arquivo))) {
+            saida.writeObject(obterDados());
+        }
+    }
+
+    public void carregar(String arquivo) throws IOException, ClassNotFoundException {
+        try (ObjectInputStream entrada = new ObjectInputStream(new FileInputStream(arquivo))) {
+            Object objeto = entrada.readObject();
+            if (!(objeto instanceof DadosGestao)) throw new IOException("Arquivo de gestao invalido.");
+            try {
+                restaurarDados((DadosGestao) objeto);
+            } catch (IllegalArgumentException | NullPointerException e) {
+                throw new IOException("Dados de gestao invalidos.", e);
+            }
+        }
+    }
+
+    // Fazer depois (Tamiris): o carregamento automático e o salvamento geral
+    // devem incluir obterDados/restaurarDados junto aos membros e comitês.
 }

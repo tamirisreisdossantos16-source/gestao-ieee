@@ -1,8 +1,10 @@
 package br.ufc.ieee.gestao.modelo;
 
 import java.time.LocalDate;
+import java.io.Serializable;
 
-public class Reuniao {
+public class Reuniao implements Serializable {
+    private static final long serialVersionUID = 1L;
     private final long id;
     private final String idComite;
     private final LocalDate data;

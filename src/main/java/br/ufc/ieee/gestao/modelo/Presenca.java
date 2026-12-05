@@ -1,6 +1,9 @@
 package br.ufc.ieee.gestao.modelo;
 
-public class Presenca {
+import java.io.Serializable;
+
+public class Presenca implements Serializable {
+    private static final long serialVersionUID = 1L;
     private final long idReuniao;
     private final String matriculaMembro;
     private SituacaoPresenca situacao;
@@ -21,5 +24,8 @@ public class Presenca {
     public long getIdReuniao() { return idReuniao; }
     public String getMatriculaMembro() { return matriculaMembro; }
     public SituacaoPresenca getSituacao() { return situacao; }
-    public void setSituacao(SituacaoPresenca situacao) { this.situacao = situacao; }
+    public void setSituacao(SituacaoPresenca situacao) {
+        if (situacao == null) throw new IllegalArgumentException("Situacao obrigatoria.");
+        this.situacao = situacao;
+    }
 }

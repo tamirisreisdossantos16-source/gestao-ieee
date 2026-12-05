@@ -45,6 +45,12 @@ public class RelatorioTrimestral {
         public long presencas() { return presencas; }
         public long faltas() { return faltas; }
         public long faltasJustificadas() { return faltasJustificadas; }
+        // Falta justificada fica fora do total usado para calcular a frequência.
+        public boolean temFrequencia() { return presencas + faltas > 0; }
+        public double percentualFrequencia() {
+            if (!temFrequencia()) throw new IllegalStateException("Sem presencas ou faltas para calcular frequencia.");
+            return 100.0 * presencas / (presencas + faltas);
+        }
     }
 
     public static class FeedbackDemanda {

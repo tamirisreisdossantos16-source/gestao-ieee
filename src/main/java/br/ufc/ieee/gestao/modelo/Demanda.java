@@ -1,9 +1,11 @@
 package br.ufc.ieee.gestao.modelo;
 
 import java.time.LocalDate;
+import java.io.Serializable;
 
 /** Representa uma demanda atribuida a um membro de um comite. */
-public class Demanda {
+public class Demanda implements Serializable {
+    private static final long serialVersionUID = 1L;
     private final long id;
     private final String idComite;
     private final String matriculaResponsavel;

@@ -36,6 +36,7 @@ public class GestaoReunioesService {
                 || !comites.membroPertenceAoComite(matriculaMembro, reuniao.getIdComite())) {
             throw new IllegalArgumentException("O membro deve pertencer ao comite da reuniao.");
         }
+        if (situacao == null) throw new IllegalArgumentException("Situacao obrigatoria.");
         for (int i = 0; i < presencas.size(); i++) {
             Presenca p = presencas.get(i);
             if (p.getIdReuniao() == idReuniao && p.getMatriculaMembro().equals(matriculaMembro)) {
@@ -68,6 +69,37 @@ public class GestaoReunioesService {
             }
         }
         return total;
+    }
+
+    public List<Reuniao> listarTodas() { return new ArrayList<>(reunioes); }
+    public List<Presenca> listarTodasPresencas() { return new ArrayList<>(presencas); }
+
+    // Fazer depois (Tamiris): incluir estes dados no armazenamento geral do sistema.
+    public void restaurar(List<Reuniao> listaReunioes, List<Presenca> listaPresencas) {
+        if (listaReunioes == null || listaPresencas == null) throw new IllegalArgumentException("Dados de reuniao invalidos.");
+        long maiorId = 0;
+        for (int i = 0; i < listaReunioes.size(); i++) {
+            Reuniao r = listaReunioes.get(i);
+            if (r == null || r.getId() <= 0 || r.getId() == Long.MAX_VALUE) throw new IllegalArgumentException("Reuniao invalida.");
+            for (int j = 0; j < i; j++) if (listaReunioes.get(j).getId() == r.getId()) throw new IllegalArgumentException("ID de reuniao repetido.");
+            if (r.getId() > maiorId) maiorId = r.getId();
+        }
+        for (int i = 0; i < listaPresencas.size(); i++) {
+            Presenca p = listaPresencas.get(i);
+            if (p == null || p.getSituacao() == null || p.getMatriculaMembro() == null || p.getMatriculaMembro().isBlank()) throw new IllegalArgumentException("Presenca invalida.");
+            boolean encontrou = false;
+            for (Reuniao r : listaReunioes) if (r.getId() == p.getIdReuniao()) encontrou = true;
+            if (!encontrou) throw new IllegalArgumentException("Presenca sem reuniao.");
+            for (int j = 0; j < i; j++) {
+                Presenca anterior = listaPresencas.get(j);
+                if (anterior.getIdReuniao() == p.getIdReuniao() && anterior.getMatriculaMembro().equals(p.getMatriculaMembro())) throw new IllegalArgumentException("Presenca repetida.");
+            }
+        }
+        reunioes.clear();
+        reunioes.addAll(listaReunioes);
+        presencas.clear();
+        presencas.addAll(listaPresencas);
+        proximoId = maiorId + 1;
     }
 
     private Reuniao buscarReuniao(long id) {

@@ -15,6 +15,9 @@ public class ExportadorCsv implements Exportavel {
             linha(csv, "frequencia", f.matricula(), "presencas", Long.toString(f.presencas()));
             linha(csv, "frequencia", f.matricula(), "faltas", Long.toString(f.faltas()));
             linha(csv, "frequencia", f.matricula(), "faltas_justificadas", Long.toString(f.faltasJustificadas()));
+            String percentual = f.temFrequencia()
+                    ? String.format(java.util.Locale.ROOT, "%.2f", f.percentualFrequencia()) : "";
+            linha(csv, "frequencia", f.matricula(), "percentual", percentual);
         }
         for (RelatorioTrimestral.FeedbackDemanda f : relatorio.feedbacks()) {
             String id = Long.toString(f.idDemanda());

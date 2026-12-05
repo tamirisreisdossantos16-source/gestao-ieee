@@ -77,6 +77,23 @@ public class GestaoDemandasService {
         return total;
     }
 
+    // Fazer depois (Tamiris): incluir estes dados no armazenamento geral do sistema.
+    public List<Demanda> listarTodas() { return new ArrayList<>(demandas); }
+
+    public void restaurar(List<Demanda> lista) {
+        if (lista == null) throw new IllegalArgumentException("Lista de demandas invalida.");
+        long maiorId = 0;
+        for (int i = 0; i < lista.size(); i++) {
+            Demanda d = lista.get(i);
+            if (d == null || d.getId() <= 0 || d.getId() == Long.MAX_VALUE) throw new IllegalArgumentException("Demanda invalida.");
+            for (int j = 0; j < i; j++) if (lista.get(j).getId() == d.getId()) throw new IllegalArgumentException("ID de demanda repetido.");
+            if (d.getId() > maiorId) maiorId = d.getId();
+        }
+        demandas.clear();
+        demandas.addAll(lista);
+        proximoId = maiorId + 1;
+    }
+
     private Demanda buscar(long id) {
         for (Demanda d : demandas) if (d.getId() == id) return d;
         throw new IllegalArgumentException("Demanda nao encontrada.");
