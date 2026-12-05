@@ -14,7 +14,7 @@ public class Demanda implements Serializable {
     private final LocalDate prazo;
     private final LocalDate dataCriacao;
     private LocalDate dataConclusao;
-    private StatusDemanda status;
+    private String status;
     private String feedback;
 
     public Demanda(long id, String idComite, String matriculaResponsavel,
@@ -40,14 +40,14 @@ public class Demanda implements Serializable {
     }
 
     public void atualizarAndamento() {
-        if (status == StatusDemanda.CONCLUIDA) {
+        if (StatusDemanda.CONCLUIDA.equals(status)) {
             throw new IllegalStateException("Demanda concluida nao pode ser alterada.");
         }
         status = StatusDemanda.EM_ANDAMENTO;
     }
 
     public void registrarEntrega() {
-        if (status == StatusDemanda.CONCLUIDA) {
+        if (StatusDemanda.CONCLUIDA.equals(status)) {
             throw new IllegalStateException("Demanda concluida nao pode receber nova entrega.");
         }
         status = StatusDemanda.ENTREGUE;
@@ -58,7 +58,7 @@ public class Demanda implements Serializable {
     }
 
     public void concluir(String feedback, LocalDate dataConclusao) {
-        if (status != StatusDemanda.ENTREGUE) {
+        if (!StatusDemanda.ENTREGUE.equals(status)) {
             throw new IllegalStateException("A demanda precisa estar entregue antes de ser concluida.");
         }
         if (emBranco(feedback)) {
@@ -85,7 +85,7 @@ public class Demanda implements Serializable {
     public LocalDate getPrazo() { return prazo; }
     public LocalDate getDataCriacao() { return dataCriacao; }
     public LocalDate getDataConclusao() { return dataConclusao; }
-    public StatusDemanda getStatus() { return status; }
+    public String getStatus() { return status; }
     public String getFeedback() { return feedback; }
 
     private static boolean emBranco(String valor) {

@@ -7,7 +7,11 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Dados da parte de Renan que precisam ser integrados ao arquivo geral. */
+/**
+ * Dados da parte de Renan que precisam ser integrados ao arquivo geral.
+ * Fazer depois (Tamiris): combinar o formato de armazenamento com o arquivo do sistema.
+ * Arquivos antigos com estados em enum precisam de conversão antes de serem carregados.
+ */
 public class DadosGestao implements Serializable {
     private static final long serialVersionUID = 1L;
     private final List<Demanda> demandas;

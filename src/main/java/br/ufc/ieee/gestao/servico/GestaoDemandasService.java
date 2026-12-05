@@ -70,9 +70,9 @@ public class GestaoDemandasService {
         return resultado;
     }
 
-    public long contarPorStatus(String matriculaCoordenador, String idComite, StatusDemanda status) {
+    public long contarPorStatus(String matriculaCoordenador, String idComite, String status) {
         long total = 0;
-        for (Demanda d : listarDoComite(matriculaCoordenador, idComite)) if (d.getStatus() == status) total++;
+        for (Demanda d : listarDoComite(matriculaCoordenador, idComite)) if (d.getStatus().equals(status)) total++;
         return total;
     }
 

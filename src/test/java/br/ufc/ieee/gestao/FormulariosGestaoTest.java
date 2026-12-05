@@ -103,7 +103,7 @@ class FormulariosGestaoTest {
 
     // O Timer responde aos diálogos Swing como uma pessoa preenchendo os campos.
     private void executar(TelaGestao tela, String nomeBotao, Object... respostas) {
-        JButton botao = encontrar(tela, JButton.class, nomeBotao);
+        JButton botao = encontrarBotao(tela, nomeBotao);
         assertNotNull(botao, nomeBotao);
         int[] indice = {0};
         int[] tentativas = {0};
@@ -119,13 +119,13 @@ class FormulariosGestaoTest {
             for (Window janela : Window.getWindows()) {
                 if (!(janela instanceof Dialog) || !janela.isShowing()) continue;
                 Object resposta = respostas[indice[0]];
-                JFileChooser seletor = encontrar((Container) janela, JFileChooser.class, null);
+                JFileChooser seletor = encontrarSeletor((Container) janela);
                 if (seletor != null && resposta instanceof File) {
                     seletor.setSelectedFile((File) resposta);
                     indice[0]++;
                     seletor.approveSelection();
                 } else {
-                    JOptionPane painel = encontrar((Container) janela, JOptionPane.class, null);
+                    JOptionPane painel = encontrarPainel((Container) janela);
                     if (painel == null) continue;
                     if (resposta instanceof String[]) {
                         List<JTextField> campos = new ArrayList<>();
@@ -173,11 +173,33 @@ class FormulariosGestaoTest {
         }
     }
 
-    private <T extends Component> T encontrar(Container painel, Class<T> tipo, String texto) {
+    private JButton encontrarBotao(Container painel, String texto) {
         for (Component componente : painel.getComponents()) {
-            if (tipo.isInstance(componente) && (texto == null || componente instanceof JButton && texto.equals(((JButton) componente).getText()))) return tipo.cast(componente);
+            if (componente instanceof JButton && texto.equals(((JButton) componente).getText())) return (JButton) componente;
             if (componente instanceof Container) {
-                T encontrado = encontrar((Container) componente, tipo, texto);
+                JButton encontrado = encontrarBotao((Container) componente, texto);
+                if (encontrado != null) return encontrado;
+            }
+        }
+        return null;
+    }
+
+    private JFileChooser encontrarSeletor(Container painel) {
+        for (Component componente : painel.getComponents()) {
+            if (componente instanceof JFileChooser) return (JFileChooser) componente;
+            if (componente instanceof Container) {
+                JFileChooser encontrado = encontrarSeletor((Container) componente);
+                if (encontrado != null) return encontrado;
+            }
+        }
+        return null;
+    }
+
+    private JOptionPane encontrarPainel(Container painel) {
+        for (Component componente : painel.getComponents()) {
+            if (componente instanceof JOptionPane) return (JOptionPane) componente;
+            if (componente instanceof Container) {
+                JOptionPane encontrado = encontrarPainel((Container) componente);
                 if (encontrado != null) return encontrado;
             }
         }

@@ -61,6 +61,7 @@ class FrequenciaPersistenciaTest {
         DadosGestao dados = novo.obterDados();
         assertEquals(LocalDate.of(2026, 1, 15), dados.getDemandas().get(0).getDataConclusao());
         assertEquals("Muito bom", dados.getDemandas().get(0).getFeedback());
+        assertEquals(br.ufc.ieee.gestao.modelo.StatusDemanda.CONCLUIDA, dados.getDemandas().get(0).getStatus());
         assertEquals(SituacaoPresenca.FALTA_JUSTIFICADA, dados.getPresencas().get(0).getSituacao());
         GestaoReunioesService servico = new GestaoReunioesService(membros, comites);
         servico.restaurar(dados.getReunioes(), dados.getPresencas());
@@ -73,6 +74,7 @@ class FrequenciaPersistenciaTest {
         Reuniao r = servico.registrarReuniao("coord", "c", LocalDate.of(2026, 1, 1), "Pauta");
         servico.lancarPresenca("coord", r.getId(), "123", SituacaoPresenca.PRESENTE);
         assertThrows(IllegalArgumentException.class, () -> servico.lancarPresenca("coord", r.getId(), "123", null));
+        assertThrows(IllegalArgumentException.class, () -> servico.lancarPresenca("coord", r.getId(), "123", "DESCONHECIDA"));
         assertEquals(SituacaoPresenca.PRESENTE, servico.listarPresencas(r.getId()).get(0).getSituacao());
     }
 }

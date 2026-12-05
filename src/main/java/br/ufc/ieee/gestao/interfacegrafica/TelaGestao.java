@@ -127,9 +127,9 @@ public class TelaGestao extends JFrame {
         botao(painel, "Lançar presença", () -> {
             long id = numero("ID da reunião");
             String membro = pedir("Matrícula do membro");
-            SituacaoPresenca situacao = (SituacaoPresenca) JOptionPane.showInputDialog(this,
+            String situacao = (String) JOptionPane.showInputDialog(this,
                     "Situação", "Presença", JOptionPane.QUESTION_MESSAGE, null,
-                    SituacaoPresenca.values(), SituacaoPresenca.PRESENTE);
+                    new String[]{SituacaoPresenca.PRESENTE, SituacaoPresenca.FALTA, SituacaoPresenca.FALTA_JUSTIFICADA}, SituacaoPresenca.PRESENTE);
             if (situacao != null) reunioes.lancarPresenca(matricula, id, membro, situacao);
         });
         return painel;

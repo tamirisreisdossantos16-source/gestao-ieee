@@ -70,9 +70,9 @@ public class RelatorioTrimestralService {
     private RelatorioTrimestral.FrequenciaMembro frequencia(String matricula, List<Presenca> presencas) {
         long presentes = 0, faltas = 0, justificadas = 0;
         for (Presenca p : presencas) {
-            if (p.getSituacao() == SituacaoPresenca.PRESENTE) presentes++;
+            if (SituacaoPresenca.PRESENTE.equals(p.getSituacao())) presentes++;
             else if (p.contaComoFalta()) faltas++;
-            else if (p.getSituacao() == SituacaoPresenca.FALTA_JUSTIFICADA) justificadas++;
+            else if (SituacaoPresenca.FALTA_JUSTIFICADA.equals(p.getSituacao())) justificadas++;
         }
         return new RelatorioTrimestral.FrequenciaMembro(matricula, presentes, faltas, justificadas);
     }

@@ -6,10 +6,10 @@ public class Presenca implements Serializable {
     private static final long serialVersionUID = 1L;
     private final long idReuniao;
     private final String matriculaMembro;
-    private SituacaoPresenca situacao;
+    private String situacao;
 
-    public Presenca(long idReuniao, String matriculaMembro, SituacaoPresenca situacao) {
-        if (idReuniao <= 0 || matriculaMembro == null || matriculaMembro.isBlank() || situacao == null) {
+    public Presenca(long idReuniao, String matriculaMembro, String situacao) {
+        if (idReuniao <= 0 || matriculaMembro == null || matriculaMembro.isBlank() || !SituacaoPresenca.valida(situacao)) {
             throw new IllegalArgumentException("Presenca invalida.");
         }
         this.idReuniao = idReuniao;
@@ -18,14 +18,14 @@ public class Presenca implements Serializable {
     }
 
     public boolean contaComoFalta() {
-        return situacao == SituacaoPresenca.FALTA;
+        return SituacaoPresenca.FALTA.equals(situacao);
     }
 
     public long getIdReuniao() { return idReuniao; }
     public String getMatriculaMembro() { return matriculaMembro; }
-    public SituacaoPresenca getSituacao() { return situacao; }
-    public void setSituacao(SituacaoPresenca situacao) {
-        if (situacao == null) throw new IllegalArgumentException("Situacao obrigatoria.");
+    public String getSituacao() { return situacao; }
+    public void setSituacao(String situacao) {
+        if (!SituacaoPresenca.valida(situacao)) throw new IllegalArgumentException("Situacao invalida.");
         this.situacao = situacao;
     }
 }

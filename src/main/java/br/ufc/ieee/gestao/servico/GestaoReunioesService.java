@@ -29,14 +29,14 @@ public class GestaoReunioesService {
     }
 
     public void lancarPresenca(String matriculaCoordenador, long idReuniao, String matriculaMembro,
-                                SituacaoPresenca situacao) {
+                                String situacao) {
         Reuniao reuniao = buscarReuniao(idReuniao);
         validarCoordenador(matriculaCoordenador, reuniao.getIdComite());
         if (!membros.existe(matriculaMembro)
                 || !comites.membroPertenceAoComite(matriculaMembro, reuniao.getIdComite())) {
             throw new IllegalArgumentException("O membro deve pertencer ao comite da reuniao.");
         }
-        if (situacao == null) throw new IllegalArgumentException("Situacao obrigatoria.");
+        if (!SituacaoPresenca.valida(situacao)) throw new IllegalArgumentException("Situacao invalida.");
         for (int i = 0; i < presencas.size(); i++) {
             Presenca p = presencas.get(i);
             if (p.getIdReuniao() == idReuniao && p.getMatriculaMembro().equals(matriculaMembro)) {
@@ -86,7 +86,7 @@ public class GestaoReunioesService {
         }
         for (int i = 0; i < listaPresencas.size(); i++) {
             Presenca p = listaPresencas.get(i);
-            if (p == null || p.getSituacao() == null || p.getMatriculaMembro() == null || p.getMatriculaMembro().isBlank()) throw new IllegalArgumentException("Presenca invalida.");
+            if (p == null || !SituacaoPresenca.valida(p.getSituacao()) || p.getMatriculaMembro() == null || p.getMatriculaMembro().isBlank()) throw new IllegalArgumentException("Presenca invalida.");
             boolean encontrou = false;
             for (Reuniao r : listaReunioes) if (r.getId() == p.getIdReuniao()) encontrou = true;
             if (!encontrou) throw new IllegalArgumentException("Presenca sem reuniao.");
