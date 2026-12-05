@@ -9,9 +9,18 @@ public class ExportadorTexto implements Exportavel {
                 .append("Demandas criadas: ").append(relatorio.demandasCriadas()).append('\n')
                 .append("Demandas concluidas: ").append(relatorio.demandasConcluidas()).append('\n')
                 .append("Demandas atrasadas: ").append(relatorio.demandasAtrasadas()).append("\n\nFrequencia:\n");
-        relatorio.frequencias().forEach(f -> texto.append(f.matricula()).append(" - presentes: ")
+        for (RelatorioTrimestral.FrequenciaMembro f : relatorio.frequencias()) {
+            texto.append(f.matricula()).append(" - presentes: ")
                 .append(f.presencas()).append(", faltas: ").append(f.faltas())
-                .append(", justificadas: ").append(f.faltasJustificadas()).append('\n'));
+                .append(", justificadas: ").append(f.faltasJustificadas()).append('\n');
+        }
+        if (relatorio.frequencias().isEmpty()) texto.append("Nenhuma presença registrada.\n");
+        texto.append("\nFeedbacks registrados:\n");
+        for (RelatorioTrimestral.FeedbackDemanda f : relatorio.feedbacks()) {
+            texto.append("Demanda ").append(f.idDemanda()).append(" - ").append(f.titulo())
+                    .append(": ").append(f.feedback()).append('\n');
+        }
+        if (relatorio.feedbacks().isEmpty()) texto.append("Nenhum feedback registrado.\n");
         return texto.toString();
     }
 }
