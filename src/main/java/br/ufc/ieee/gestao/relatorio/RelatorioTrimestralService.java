@@ -27,7 +27,8 @@ public class RelatorioTrimestralService {
                 || fim.isBefore(inicio) || inicio.isAfter(hoje)) {
             throw new IllegalArgumentException("Comite ou periodo invalido.");
         }
-        // Atrasadas: demandas ainda abertas no ultimo dia do periodo (ou hoje, se o periodo estiver em andamento).
+        // Critério adotado: abertas e vencidas no fim do período ou hoje, se ainda estiver em andamento.
+        // Fazer depois (equipe): confirmar o critério, pois a proposta não define a contagem de atrasos.
         LocalDate dataConsulta = fim.isAfter(hoje) ? hoje : fim;
         List<Demanda> demandasDoComite = demandas.listarDoComite(matriculaCoordenador, idComite);
         long criadas = 0;
@@ -59,7 +60,7 @@ public class RelatorioTrimestralService {
         }
         frequencias.sort((a, b) -> a.matricula().compareTo(b.matricula()));
         // Fazer depois (Tamiris): obter os membros do comite para incluir quem ainda nao tem presenca lancada.
-        return new RelatorioTrimestral(idComite, inicio, fim, criadas, concluidas, atrasadas, frequencias, feedbacks);
+        return new RelatorioTrimestral(idComite, inicio, fim, dataConsulta, criadas, concluidas, atrasadas, frequencias, feedbacks);
     }
 
     private boolean noPeriodo(LocalDate data, LocalDate inicio, LocalDate fim) {

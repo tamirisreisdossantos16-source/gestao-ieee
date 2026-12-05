@@ -11,6 +11,8 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class RelatorioTrimestralTest {
     @Test
@@ -40,6 +42,35 @@ class RelatorioTrimestralTest {
         assertEquals(1, resultado.demandasConcluidas());
         assertEquals(1, resultado.demandasAtrasadas());
         assertEquals(1, resultado.feedbacks().size());
+        assertEquals(LocalDate.parse("2026-03-31"), resultado.dataConsulta());
+    }
+
+    @Test
+    void prazoNoDiaNaoEstaAtrasadoEConclusaoNoDiaEncerraAtraso() {
+        Demanda d = demanda(1, "2026-01-01", "2026-03-01");
+        assertFalse(d.estaAtrasada(LocalDate.parse("2026-03-01")));
+        assertTrue(d.estaAtrasada(LocalDate.parse("2026-03-02")));
+        d.registrarEntrega();
+        d.concluir("feito", LocalDate.parse("2026-03-04"));
+        assertTrue(d.estaAtrasada(LocalDate.parse("2026-03-03")));
+        assertFalse(d.estaAtrasada(LocalDate.parse("2026-03-04")));
+    }
+
+    @Test
+    void periodoEmAndamentoUsaHojeComoDataDeConsulta() {
+        GestaoDemandasService demandas = new GestaoDemandasService(null, null) {
+            @Override
+            public List<Demanda> listarDoComite(String coordenador, String idComite) {
+                List<Demanda> lista = new ArrayList<>();
+                lista.add(demanda(1, "2026-01-01", "2026-02-01"));
+                return lista;
+            }
+        };
+        RelatorioTrimestralService servico = new RelatorioTrimestralService(demandas, new GestaoReunioesService(null, null));
+        RelatorioTrimestral resultado = servico.gerar("coord", "comite", LocalDate.parse("2026-01-01"),
+                LocalDate.parse("2026-03-31"), LocalDate.parse("2026-02-01"));
+        assertEquals(LocalDate.parse("2026-02-01"), resultado.dataConsulta());
+        assertEquals(0, resultado.demandasAtrasadas());
     }
 
     @Test

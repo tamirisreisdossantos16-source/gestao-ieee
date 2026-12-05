@@ -8,6 +8,7 @@ public class ExportadorCsv implements Exportavel {
         linha(csv, "resumo", "", "comite", relatorio.idComite());
         linha(csv, "resumo", "", "inicio", relatorio.inicio().toString());
         linha(csv, "resumo", "", "fim", relatorio.fim().toString());
+        linha(csv, "resumo", "", "data_consulta", relatorio.dataConsulta().toString());
         linha(csv, "resumo", "", "demandas_criadas", Long.toString(relatorio.demandasCriadas()));
         linha(csv, "resumo", "", "demandas_concluidas", Long.toString(relatorio.demandasConcluidas()));
         linha(csv, "resumo", "", "demandas_atrasadas", Long.toString(relatorio.demandasAtrasadas()));

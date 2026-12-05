@@ -6,7 +6,7 @@ import java.util.List;
 
 public class RelatorioTrimestral {
     private final String idComite;
-    private final LocalDate inicio, fim;
+    private final LocalDate inicio, fim, dataConsulta;
     private final long demandasCriadas, demandasConcluidas, demandasAtrasadas;
     private final List<FrequenciaMembro> frequencias;
     private final List<FeedbackDemanda> feedbacks;
@@ -14,9 +14,16 @@ public class RelatorioTrimestral {
     public RelatorioTrimestral(String idComite, LocalDate inicio, LocalDate fim,
             long criadas, long concluidas, long atrasadas,
             List<FrequenciaMembro> frequencias, List<FeedbackDemanda> feedbacks) {
+        this(idComite, inicio, fim, fim, criadas, concluidas, atrasadas, frequencias, feedbacks);
+    }
+
+    public RelatorioTrimestral(String idComite, LocalDate inicio, LocalDate fim, LocalDate dataConsulta,
+            long criadas, long concluidas, long atrasadas,
+            List<FrequenciaMembro> frequencias, List<FeedbackDemanda> feedbacks) {
         this.idComite = idComite;
         this.inicio = inicio;
         this.fim = fim;
+        this.dataConsulta = dataConsulta;
         this.demandasCriadas = criadas;
         this.demandasConcluidas = concluidas;
         this.demandasAtrasadas = atrasadas;
@@ -26,6 +33,7 @@ public class RelatorioTrimestral {
     public String idComite() { return idComite; }
     public LocalDate inicio() { return inicio; }
     public LocalDate fim() { return fim; }
+    public LocalDate dataConsulta() { return dataConsulta; }
     public long demandasCriadas() { return demandasCriadas; }
     public long demandasConcluidas() { return demandasConcluidas; }
     public long demandasAtrasadas() { return demandasAtrasadas; }
