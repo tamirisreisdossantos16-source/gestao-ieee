@@ -54,6 +54,8 @@ public class TelaGestao extends JFrame {
         }
         saida.setEditable(false);
         saida.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+        saida.setLineWrap(true);
+        saida.setWrapStyleWord(true);
         JPanel lateral = new JPanel(new BorderLayout());
         lateral.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 5));
         lateral.add(abas, BorderLayout.NORTH);
@@ -72,10 +74,20 @@ public class TelaGestao extends JFrame {
         JPanel painel = new JPanel(new GridLayout(0, 1));
         botao(painel, "Listar demandas", () -> {
             saida.setText("");
+            // Fazer depois (Tamiris): obter a matrícula e o cargo do login autenticado.
             List<Demanda> lista = coordenador ? demandas.listarDoComite(matricula, comite) : demandas.listarDoResponsavel(matricula, matricula);
+            if (lista.isEmpty()) {
+                saida.setText("Nenhuma demanda encontrada.\n");
+                return;
+            }
             for (Demanda d : lista) {
-                saida.append(d.getId() + " | " + d.getTitulo() + " | "
-                        + d.getMatriculaResponsavel() + " | " + d.getPrazo() + " | " + d.getStatus() + "\n");
+                saida.append("ID: " + d.getId() + " | Título: " + d.getTitulo() + "\n");
+                saida.append("Responsável: " + d.getMatriculaResponsavel() + " | Prazo: "
+                        + d.getPrazo() + " | Status: " + d.getStatus() + "\n");
+                String descricao = d.getDescricao();
+                saida.append("Descrição: " + (descricao == null || descricao.isBlank() ? "Não informada." : descricao) + "\n");
+                String feedback = d.getFeedback();
+                saida.append("Feedback: " + (feedback == null || feedback.isBlank() ? "Ainda não registrado." : feedback) + "\n\n");
             }
         });
         if (coordenador) {
