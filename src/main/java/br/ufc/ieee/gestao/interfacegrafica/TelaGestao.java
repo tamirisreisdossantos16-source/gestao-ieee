@@ -72,7 +72,7 @@ public class TelaGestao extends JFrame {
         JPanel painel = new JPanel(new GridLayout(0, 1));
         botao(painel, "Listar demandas", () -> {
             saida.setText("");
-            List<Demanda> lista = coordenador ? demandas.listarDoComite(comite) : demandas.listarDoResponsavel(matricula);
+            List<Demanda> lista = coordenador ? demandas.listarDoComite(matricula, comite) : demandas.listarDoResponsavel(matricula, matricula);
             for (Demanda d : lista) {
                 saida.append(d.getId() + " | " + d.getTitulo() + " | "
                         + d.getMatriculaResponsavel() + " | " + d.getPrazo() + " | " + d.getStatus() + "\n");
@@ -128,7 +128,7 @@ public class TelaGestao extends JFrame {
             LocalDate inicio = data("Início do trimestre");
             LocalDate fim = data("Fim do trimestre");
             if (fim.isBefore(inicio)) throw new IllegalArgumentException("Período inválido.");
-            RelatorioTrimestral relatorio = relatorios.gerar(comite, inicio, fim, LocalDate.now());
+            RelatorioTrimestral relatorio = relatorios.gerar(matricula, comite, inicio, fim, LocalDate.now());
             String texto = new ExportadorTexto().exportar(relatorio);
             saida.setText(texto);
             Object[] formatos = {"Texto", "CSV", "Não salvar"};

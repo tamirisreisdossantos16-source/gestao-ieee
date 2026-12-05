@@ -6,6 +6,7 @@ import br.ufc.ieee.gestao.modelo.Demanda;
 import br.ufc.ieee.gestao.modelo.Reuniao;
 import br.ufc.ieee.gestao.modelo.SituacaoPresenca;
 import br.ufc.ieee.gestao.modelo.StatusDemanda;
+import br.ufc.ieee.gestao.relatorio.RelatorioTrimestralService;
 import br.ufc.ieee.gestao.servico.GestaoDemandasService;
 import br.ufc.ieee.gestao.servico.GestaoReunioesService;
 import java.time.LocalDate;
@@ -52,8 +53,13 @@ class RegrasGestaoTest {
         servico.concluir("coord", d.getId(), "Tudo certo");
         assertEquals(StatusDemanda.CONCLUIDA, d.getStatus());
         assertEquals("Tudo certo", d.getFeedback());
-        assertEquals(1, servico.listarDoResponsavel("ana").size());
-        assertTrue(servico.listarDoResponsavel("bia").isEmpty());
+        assertEquals(1, servico.listarDoResponsavel("ana", "ana").size());
+        assertTrue(servico.listarDoResponsavel("bia", "bia").isEmpty());
+        assertThrows(SecurityException.class, () -> servico.listarDoResponsavel("bia", "ana"));
+        assertThrows(SecurityException.class, () -> servico.listarDoResponsavel("coord", "ana"));
+        assertThrows(SecurityException.class, () -> servico.listarDoComite("ana", "comite"));
+        assertThrows(SecurityException.class, () -> servico.listarDoComite("coord", "outro"));
+        assertEquals(1, servico.listarDoComite("coord", "comite").size());
     }
 
     @Test
@@ -66,5 +72,16 @@ class RegrasGestaoTest {
         servico.lancarPresenca("coord", r.getId(), "ana", SituacaoPresenca.FALTA_JUSTIFICADA);
         assertEquals(1, servico.listarPresencas(r.getId()).size());
         assertEquals(0, servico.contarFaltas("ana", servico.listarTodas()));
+    }
+
+    @Test
+    void relatorioSoPodeSerConsultadoPeloCoordenadorDoComite() {
+        GestaoDemandasService demandas = new GestaoDemandasService(membros, comites);
+        GestaoReunioesService reunioes = new GestaoReunioesService(membros, comites);
+        RelatorioTrimestralService relatorios = new RelatorioTrimestralService(demandas, reunioes);
+        LocalDate hoje = LocalDate.now();
+        assertThrows(SecurityException.class, () -> relatorios.gerar("ana", "comite", hoje, hoje, hoje));
+        assertThrows(SecurityException.class, () -> relatorios.gerar("coord", "outro", hoje, hoje, hoje));
+        assertEquals(0, relatorios.gerar("coord", "comite", hoje, hoje, hoje).demandasCriadas());
     }
 }

@@ -51,33 +51,39 @@ public class GestaoDemandasService {
         demanda.concluir(feedback);
     }
 
-    public List<Demanda> listarDoComite(String idComite) {
+    public List<Demanda> listarDoComite(String matriculaCoordenador, String idComite) {
+        validarCoordenador(matriculaCoordenador, idComite);
         List<Demanda> resultado = new ArrayList<>();
         for (Demanda d : demandas) if (d.getIdComite().equals(idComite)) resultado.add(d);
         resultado.sort((a, b) -> a.getPrazo().compareTo(b.getPrazo()));
         return resultado;
     }
 
-    public List<Demanda> listarDoResponsavel(String matricula) {
+    public List<Demanda> listarDoResponsavel(String matricula, String responsavel) {
+        if (matricula == null || matricula.isBlank() || !matricula.equals(responsavel)
+                || !membros.existe(matricula) || !membros.ehAssessor(matricula)) {
+            throw new SecurityException("Somente um assessor cadastrado pode consultar suas demandas.");
+        }
         List<Demanda> resultado = new ArrayList<>();
-        for (Demanda d : demandas) if (d.getMatriculaResponsavel().equals(matricula)) resultado.add(d);
+        for (Demanda d : demandas) if (d.getMatriculaResponsavel().equals(responsavel)) resultado.add(d);
         resultado.sort((a, b) -> a.getPrazo().compareTo(b.getPrazo()));
         return resultado;
     }
 
-    public long contarPorStatus(String idComite, StatusDemanda status) {
+    public long contarPorStatus(String matriculaCoordenador, String idComite, StatusDemanda status) {
         long total = 0;
-        for (Demanda d : listarDoComite(idComite)) if (d.getStatus() == status) total++;
+        for (Demanda d : listarDoComite(matriculaCoordenador, idComite)) if (d.getStatus() == status) total++;
         return total;
     }
 
-    public long contarAtrasadas(String idComite, LocalDate hoje) {
+    public long contarAtrasadas(String matriculaCoordenador, String idComite, LocalDate hoje) {
         long total = 0;
-        for (Demanda d : listarDoComite(idComite)) if (d.estaAtrasada(hoje)) total++;
+        for (Demanda d : listarDoComite(matriculaCoordenador, idComite)) if (d.estaAtrasada(hoje)) total++;
         return total;
     }
 
-    // Fazer depois (Tamiris): incluir estes dados no armazenamento geral do sistema.
+    // Uso interno da persistencia, nao expor como consulta de usuario.
+    // Fazer depois (Tamiris): proteger esta integracao e obter a matricula da sessao autenticada.
     public List<Demanda> listarTodas() { return new ArrayList<>(demandas); }
 
     public void restaurar(List<Demanda> lista) {
@@ -100,7 +106,9 @@ public class GestaoDemandasService {
     }
 
     private void validarCoordenador(String matricula, String idComite) {
-        if (!membros.ehCoordenador(matricula) || !comites.ehCoordenadorDoComite(matricula, idComite)) {
+        if (matricula == null || matricula.isBlank() || idComite == null || idComite.isBlank()
+                || !membros.existe(matricula) || !membros.ehCoordenador(matricula)
+                || !comites.ehCoordenadorDoComite(matricula, idComite)) {
             throw new SecurityException("Somente o coordenador do comite pode realizar esta operacao.");
         }
     }

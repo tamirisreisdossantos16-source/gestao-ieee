@@ -22,14 +22,14 @@ public class RelatorioTrimestralService {
         this.reunioes = reunioes;
     }
 
-    public RelatorioTrimestral gerar(String idComite, LocalDate inicio, LocalDate fim, LocalDate hoje) {
+    public RelatorioTrimestral gerar(String matriculaCoordenador, String idComite, LocalDate inicio, LocalDate fim, LocalDate hoje) {
         if (idComite == null || idComite.isBlank() || inicio == null || fim == null || hoje == null
                 || fim.isBefore(inicio) || inicio.isAfter(hoje)) {
             throw new IllegalArgumentException("Comite ou periodo invalido.");
         }
         // Atrasadas: demandas ainda abertas no ultimo dia do periodo (ou hoje, se o periodo estiver em andamento).
         LocalDate dataConsulta = fim.isAfter(hoje) ? hoje : fim;
-        List<Demanda> demandasDoComite = demandas.listarDoComite(idComite);
+        List<Demanda> demandasDoComite = demandas.listarDoComite(matriculaCoordenador, idComite);
         long criadas = 0;
         long concluidas = 0;
         long atrasadas = 0;

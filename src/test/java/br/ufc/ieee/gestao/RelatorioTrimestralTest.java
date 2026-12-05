@@ -29,11 +29,11 @@ class RelatorioTrimestralTest {
 
         GestaoDemandasService demandas = new GestaoDemandasService(null, null) {
             @Override
-            public List<Demanda> listarDoComite(String idComite) { return lista; }
+            public List<Demanda> listarDoComite(String coordenador, String idComite) { return lista; }
         };
         RelatorioTrimestralService servico = new RelatorioTrimestralService(
                 demandas, new GestaoReunioesService(null, null));
-        RelatorioTrimestral resultado = servico.gerar("comite", LocalDate.parse("2026-01-01"),
+        RelatorioTrimestral resultado = servico.gerar("coord", "comite", LocalDate.parse("2026-01-01"),
                 LocalDate.parse("2026-03-31"), LocalDate.parse("2026-05-01"));
 
         assertEquals(2, resultado.demandasCriadas());
