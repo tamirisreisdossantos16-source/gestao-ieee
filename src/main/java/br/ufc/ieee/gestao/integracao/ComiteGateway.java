@@ -2,7 +2,8 @@ package br.ufc.ieee.gestao.integracao;
 
 /**
  * Adaptador para a parte da Tamiris.
- * Fazer depois: implementar consultando a classe Comite e sua lista de membros.
+ * Fazer depois (Tamiris): implementar consultando a classe Comite, sua lista
+ * de membros e seu coordenador. O menu deve fornecer o comitê selecionado.
  */
 public interface ComiteGateway {
     boolean existe(String idComite);
