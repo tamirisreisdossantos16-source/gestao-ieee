@@ -1,0 +1,78 @@
+package br.ufc.ieee.gestao.relatorio;
+
+import br.ufc.ieee.gestao.modelo.Demanda;
+import br.ufc.ieee.gestao.modelo.Presenca;
+import br.ufc.ieee.gestao.modelo.Reuniao;
+import br.ufc.ieee.gestao.modelo.SituacaoPresenca;
+import br.ufc.ieee.gestao.servico.GestaoDemandasService;
+import br.ufc.ieee.gestao.servico.GestaoReunioesService;
+import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class RelatorioTrimestralService {
+    private final GestaoDemandasService demandas;
+    private final GestaoReunioesService reunioes;
+
+    public RelatorioTrimestralService(GestaoDemandasService demandas, GestaoReunioesService reunioes) {
+        this.demandas = demandas;
+        this.reunioes = reunioes;
+    }
+
+    public RelatorioTrimestral gerar(String idComite, LocalDate inicio, LocalDate fim, LocalDate hoje) {
+        if (idComite == null || idComite.isBlank() || inicio == null || fim == null || hoje == null
+                || fim.isBefore(inicio) || inicio.isAfter(hoje)) {
+            throw new IllegalArgumentException("Comite ou periodo invalido.");
+        }
+        // Atrasadas: demandas ainda abertas no ultimo dia do periodo (ou hoje, se o periodo estiver em andamento).
+        LocalDate dataConsulta = fim.isAfter(hoje) ? hoje : fim;
+        List<Demanda> demandasDoComite = demandas.listarDoComite(idComite);
+        long criadas = 0;
+        long concluidas = 0;
+        long atrasadas = 0;
+        List<RelatorioTrimestral.FeedbackDemanda> feedbacks = new ArrayList<>();
+        for (Demanda demanda : demandasDoComite) {
+            if (noPeriodo(demanda.getDataCriacao(), inicio, dataConsulta)) criadas++;
+            if (noPeriodo(demanda.getDataConclusao(), inicio, dataConsulta)) {
+                concluidas++;
+                feedbacks.add(new RelatorioTrimestral.FeedbackDemanda(
+                        demanda.getId(), demanda.getTitulo(), demanda.getFeedback()));
+            }
+            if (demanda.estaAtrasada(dataConsulta)) atrasadas++;
+        }
+        List<Reuniao> reunioesDoPeriodo = reunioes.listarDoComiteNoPeriodo(idComite, inicio, dataConsulta);
+        Map<String, List<Presenca>> porMembro = new HashMap<>();
+        for (Reuniao reuniao : reunioesDoPeriodo) {
+            for (Presenca presenca : reunioes.listarPresencas(reuniao.getId())) {
+                String matricula = presenca.getMatriculaMembro();
+                if (!porMembro.containsKey(matricula)) porMembro.put(matricula, new ArrayList<>());
+                porMembro.get(matricula).add(presenca);
+            }
+        }
+
+        List<RelatorioTrimestral.FrequenciaMembro> frequencias = new ArrayList<>();
+        for (String matricula : porMembro.keySet()) {
+            frequencias.add(frequencia(matricula, porMembro.get(matricula)));
+        }
+        frequencias.sort((a, b) -> a.matricula().compareTo(b.matricula()));
+        // Fazer depois (Tamiris): obter os membros do comite para incluir quem ainda nao tem presenca lancada.
+        return new RelatorioTrimestral(idComite, inicio, fim, criadas, concluidas, atrasadas, frequencias, feedbacks);
+    }
+
+    private boolean noPeriodo(LocalDate data, LocalDate inicio, LocalDate fim) {
+        return data != null && !data.isBefore(inicio) && !data.isAfter(fim);
+    }
+
+    private RelatorioTrimestral.FrequenciaMembro frequencia(String matricula, List<Presenca> presencas) {
+        long presentes = 0, faltas = 0, justificadas = 0;
+        for (Presenca p : presencas) {
+            if (p.getSituacao() == SituacaoPresenca.PRESENTE) presentes++;
+            else if (p.contaComoFalta()) faltas++;
+            else if (p.getSituacao() == SituacaoPresenca.FALTA_JUSTIFICADA) justificadas++;
+        }
+        return new RelatorioTrimestral.FrequenciaMembro(matricula, presentes, faltas, justificadas);
+    }
+}
