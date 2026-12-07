@@ -74,7 +74,7 @@ public class GestaoReunioesService {
     public List<Reuniao> listarTodas() { return new ArrayList<>(reunioes); }
     public List<Presenca> listarTodasPresencas() { return new ArrayList<>(presencas); }
 
-    // Fazer depois (Tamiris): incluir estes dados no armazenamento geral do sistema.
+    // Usado pelo armazenamento geral do sistema.
     public void restaurar(List<Reuniao> listaReunioes, List<Presenca> listaPresencas) {
         if (listaReunioes == null || listaPresencas == null) throw new IllegalArgumentException("Dados de reuniao invalidos.");
         long maiorId = 0;

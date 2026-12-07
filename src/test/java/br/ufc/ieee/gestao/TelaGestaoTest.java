@@ -29,6 +29,7 @@ class TelaGestaoTest {
             };
             ComiteGateway comites = new ComiteGateway() {
                 public boolean existe(String id) { return true; }
+                public java.util.List<String> listarMembros(String id) { return new java.util.ArrayList<>(); }
                 public boolean membroPertenceAoComite(String matricula, String id) { return true; }
                 public boolean ehCoordenadorDoComite(String matricula, String id) { return true; }
             };
@@ -69,6 +70,7 @@ class TelaGestaoTest {
             };
             ComiteGateway comites = new ComiteGateway() {
                 public boolean existe(String id) { return true; }
+                public java.util.List<String> listarMembros(String id) { return new java.util.ArrayList<>(); }
                 public boolean membroPertenceAoComite(String matricula, String id) { return true; }
                 public boolean ehCoordenadorDoComite(String matricula, String id) { return "coord".equals(matricula); }
             };

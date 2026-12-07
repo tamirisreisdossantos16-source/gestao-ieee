@@ -22,7 +22,7 @@ public class Demanda implements Serializable {
         this(id, idComite, matriculaResponsavel, titulo, descricao, prazo, LocalDate.now());
     }
 
-    // Fazer depois (Tamiris): salvar e recuperar estas datas junto com a demanda.
+    // Permite recuperar a data de criação ao restaurar uma demanda.
     public Demanda(long id, String idComite, String matriculaResponsavel,
                    String titulo, String descricao, LocalDate prazo, LocalDate dataCriacao) {
         if (id <= 0 || emBranco(idComite) || emBranco(matriculaResponsavel)

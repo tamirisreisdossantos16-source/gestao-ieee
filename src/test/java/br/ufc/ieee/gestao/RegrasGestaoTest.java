@@ -22,6 +22,7 @@ class RegrasGestaoTest {
     };
     private final ComiteGateway comites = new ComiteGateway() {
         public boolean existe(String id) { return "comite".equals(id) || "outro".equals(id); }
+        public java.util.List<String> listarMembros(String id) { return new java.util.ArrayList<>(); }
         public boolean membroPertenceAoComite(String matricula, String id) {
             return "comite".equals(id) && ("coord".equals(matricula) || "ana".equals(matricula) || "bia".equals(matricula));
         }

@@ -19,7 +19,7 @@ import java.util.List;
 import br.ufc.ieee.gestao.modelo.Demanda;
 import javax.swing.*;
 
-/** Telas de Renan. Fazer depois: abrir a partir do login e menu da Tamiris. */
+/** Telas de demandas, reuniões, presença e relatórios. */
 public class TelaGestao extends JFrame {
     private final GestaoDemandasService demandas;
     private final GestaoReunioesService reunioes;
@@ -27,11 +27,18 @@ public class TelaGestao extends JFrame {
     private final String matricula;
     private final String comite;
     private final boolean coordenador;
+    private final Runnable aoAlterar;
     private final JTextArea saida = new JTextArea(12, 65);
 
     public TelaGestao(GestaoDemandasService demandas, GestaoReunioesService reunioes,
                       RelatorioTrimestralService relatorios, String matricula, String comite,
                       boolean coordenador) {
+        this(demandas, reunioes, relatorios, matricula, comite, coordenador, () -> { });
+    }
+
+    public TelaGestao(GestaoDemandasService demandas, GestaoReunioesService reunioes,
+                      RelatorioTrimestralService relatorios, String matricula, String comite,
+                      boolean coordenador, Runnable aoAlterar) {
         super("Gestão IEEE - demandas e reuniões");
         this.demandas = demandas;
         this.reunioes = reunioes;
@@ -39,6 +46,7 @@ public class TelaGestao extends JFrame {
         this.matricula = matricula;
         this.comite = comite;
         this.coordenador = coordenador;
+        this.aoAlterar = aoAlterar;
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLayout(new BorderLayout(5, 5));
         JPanel topo = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 8));
@@ -75,7 +83,6 @@ public class TelaGestao extends JFrame {
         JPanel painel = new JPanel(new GridLayout(0, 1));
         botao(painel, "Listar demandas", () -> {
             saida.setText("");
-            // Fazer depois (Tamiris): obter a matrícula e o cargo do login autenticado.
             List<Demanda> lista = coordenador ? demandas.listarDoComite(matricula, comite) : demandas.listarDoResponsavel(matricula, matricula);
             if (lista.isEmpty()) {
                 saida.setText("Nenhuma demanda encontrada.\n");
@@ -96,17 +103,19 @@ public class TelaGestao extends JFrame {
                 String[] dados = formulario("Criar demanda", "Matrícula do responsável", "Título", "Descrição", "Prazo (AAAA-MM-DD)");
                 if (dados == null) return;
                 demandas.criar(matricula, comite, dados[0], dados[1], dados[2], converterData(dados[3]));
+                aoAlterar.run();
                 saida.append("Demanda criada.\n");
             });
             botao(painel, "Concluir com feedback", () -> {
                 String[] dados = formulario("Concluir demanda", "ID da demanda", "Feedback");
                 if (dados == null) return;
                 demandas.concluir(matricula, Long.parseLong(dados[0]), dados[1]);
+                aoAlterar.run();
                 saida.append("Demanda concluída.\n");
             });
         } else {
-            botao(painel, "Iniciar demanda", () -> demandas.iniciar(matricula, numero("ID da demanda")));
-            botao(painel, "Entregar demanda", () -> demandas.entregar(matricula, numero("ID da demanda")));
+            botao(painel, "Iniciar demanda", () -> { demandas.iniciar(matricula, numero("ID da demanda")); aoAlterar.run(); saida.append("Demanda iniciada.\n"); });
+            botao(painel, "Entregar demanda", () -> { demandas.entregar(matricula, numero("ID da demanda")); aoAlterar.run(); saida.append("Demanda entregue.\n"); });
         }
         return painel;
     }
@@ -117,6 +126,7 @@ public class TelaGestao extends JFrame {
             String[] dados = formulario("Registrar reunião", "Data (AAAA-MM-DD)", "Pauta");
             if (dados == null) return;
             reunioes.registrarReuniao(matricula, comite, converterData(dados[0]), dados[1]);
+            aoAlterar.run();
             saida.append("Reunião registrada.\n");
         });
         botao(painel, "Listar reuniões", () -> {
@@ -130,7 +140,11 @@ public class TelaGestao extends JFrame {
             String situacao = (String) JOptionPane.showInputDialog(this,
                     "Situação", "Presença", JOptionPane.QUESTION_MESSAGE, null,
                     new String[]{SituacaoPresenca.PRESENTE, SituacaoPresenca.FALTA, SituacaoPresenca.FALTA_JUSTIFICADA}, SituacaoPresenca.PRESENTE);
-            if (situacao != null) reunioes.lancarPresenca(matricula, id, membro, situacao);
+            if (situacao != null) {
+                reunioes.lancarPresenca(matricula, id, membro, situacao);
+                aoAlterar.run();
+                saida.append("Presença registrada.\n");
+            }
         });
         return painel;
     }

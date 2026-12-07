@@ -1,9 +1,7 @@
 package br.ufc.ieee.gestao.integracao;
 
 /**
- * Adaptador para a parte da Tamiris. Implementar com a classe Membro real.
- * Fazer depois (Tamiris): implementar consultando o cadastro e os cargos reais.
- * O login deve fornecer a matrícula autenticada ao ContextoGestao.
+ * Acesso ao cadastro e aos cargos utilizado pelas telas e serviços.
  */
 public interface MembroGateway {
     boolean existe(String matricula);

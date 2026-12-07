@@ -83,7 +83,7 @@ public class GestaoDemandasService {
     }
 
     // Uso interno da persistencia, nao expor como consulta de usuario.
-    // Fazer depois (Tamiris): proteger esta integracao e obter a matricula da sessao autenticada.
+    // A matrícula da sessão é informada pelo login simulado na janela principal.
     public List<Demanda> listarTodas() { return new ArrayList<>(demandas); }
 
     public void restaurar(List<Demanda> lista) {

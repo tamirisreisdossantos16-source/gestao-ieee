@@ -10,6 +10,10 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import javax.swing.SwingUtilities;
+import java.util.ArrayList;
+import java.util.List;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 
 /** Reune os serviços usados pelas telas de demandas, reuniões e relatórios. */
 public class ContextoGestao {
@@ -18,6 +22,8 @@ public class ContextoGestao {
     private final GestaoDemandasService demandas;
     private final GestaoReunioesService reunioes;
     private final RelatorioTrimestralService relatorios;
+    private Runnable aoAlterar = () -> { };
+    private final List<TelaGestao> telas = new ArrayList<>();
 
     public ContextoGestao(MembroGateway membros, ComiteGateway comites) {
         if (membros == null || comites == null) {
@@ -27,21 +33,31 @@ public class ContextoGestao {
         this.comites = comites;
         this.demandas = new GestaoDemandasService(membros, comites);
         this.reunioes = new GestaoReunioesService(membros, comites);
-        this.relatorios = new RelatorioTrimestralService(demandas, reunioes);
+        this.relatorios = new RelatorioTrimestralService(demandas, reunioes, comites);
     }
 
-    /**
-     * Fazer depois (Tamiris): chamar depois do login, usando a matrícula da sessão
-     * e o comitê escolhido no menu. Não confiar em uma matrícula digitada aqui.
-     * Criar um ContextoGestao para o sistema e reutilizá-lo entre as telas.
-     */
+    /** Abre a tela usando a matrícula obtida pelo login simulado. */
     public void abrirTela(String matricula, String idComite) {
         boolean coordenador = validarAcesso(matricula, idComite);
         SwingUtilities.invokeLater(() -> {
             TelaGestao tela = new TelaGestao(demandas, reunioes, relatorios,
-                    matricula, idComite, coordenador);
+                    matricula, idComite, coordenador, aoAlterar);
+            telas.add(tela);
+            tela.addWindowListener(new WindowAdapter() {
+                @Override public void windowClosed(WindowEvent e) { telas.remove(tela); }
+            });
             tela.setVisible(true);
         });
+    }
+
+    public void fecharTelas() {
+        for (TelaGestao tela : new ArrayList<>(telas)) tela.dispose();
+        telas.clear();
+    }
+
+    public void setAoAlterar(Runnable aoAlterar) {
+        if (aoAlterar == null) throw new IllegalArgumentException("Ação de salvamento inválida.");
+        this.aoAlterar = aoAlterar;
     }
 
     /** Confirma cargo e vínculo sem substituir a autenticação do login. */
@@ -92,6 +108,4 @@ public class ContextoGestao {
         }
     }
 
-    // Fazer depois (Tamiris): o carregamento automático e o salvamento geral
-    // devem incluir obterDados/restaurarDados junto aos membros e comitês.
 }

@@ -2,20 +2,32 @@ package br.ufc.ieee.gestao;
 
 import br.ufc.ieee.gestao.integracao.ComiteGatewayImpl;
 import br.ufc.ieee.gestao.integracao.ContextoGestao;
+import br.ufc.ieee.gestao.integracao.DadosGestao;
 import br.ufc.ieee.gestao.integracao.MembroGatewayImpl;
 import br.ufc.ieee.gestao.modelo.Assessor;
 import br.ufc.ieee.gestao.modelo.Coordenador;
 import br.ufc.ieee.gestao.modelo.Membro;
 import br.ufc.ieee.gestao.modelo.Presidente;
+import br.ufc.ieee.gestao.modelo.Presenca;
+import br.ufc.ieee.gestao.modelo.SituacaoPresenca;
 import br.ufc.ieee.gestao.persistencia.ArmazenamentoArquivo;
+import br.ufc.ieee.gestao.persistencia.DadosSistema;
 import br.ufc.ieee.gestao.servico.SistemaIEEE;
+import br.ufc.ieee.gestao.servico.GestaoDemandasService;
+import br.ufc.ieee.gestao.servico.GestaoReunioesService;
+import br.ufc.ieee.gestao.relatorio.RelatorioTrimestral;
+import br.ufc.ieee.gestao.relatorio.RelatorioTrimestralService;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.io.ObjectOutputStream;
+import java.util.ArrayList;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SistemaIEEETest {
+    @TempDir Path diretorio;
     private static final LocalDate HOJE = LocalDate.of(2026, 11, 20);
 
     private SistemaIEEE novoSistema() {
@@ -142,6 +154,22 @@ class SistemaIEEETest {
     }
 
     @Test
+    void relatorioIncluiMembrosSemPresencaLancada() {
+        SistemaIEEE s = novoSistema();
+        s.criarComite("P1", "tec", "Técnico", "C1");
+        s.adicionarMembroAoComite("P1", "tec", "A1");
+        MembroGatewayImpl membros = new MembroGatewayImpl(s);
+        ComiteGatewayImpl comites = new ComiteGatewayImpl(s);
+        GestaoDemandasService demandas = new GestaoDemandasService(membros, comites);
+        GestaoReunioesService reunioes = new GestaoReunioesService(membros, comites);
+        RelatorioTrimestralService relatorios = new RelatorioTrimestralService(demandas, reunioes, comites);
+        RelatorioTrimestral resultado = relatorios.gerar("C1", "tec", HOJE, HOJE, HOJE);
+        assertEquals(2, resultado.frequencias().size());
+        assertFalse(resultado.frequencias().get(0).temFrequencia());
+        assertFalse(resultado.frequencias().get(1).temFrequencia());
+    }
+
+    @Test
     void salvarECarregarTudoEmUmArquivo() throws Exception {
         Path arquivo = Files.createTempFile("ieee", ".dat");
         Files.delete(arquivo);
@@ -172,5 +200,34 @@ class SistemaIEEETest {
                 java.util.List.of(new Assessor("Ana", "A1", "", "", HOJE)),
                 java.util.List.of(new br.ufc.ieee.gestao.modelo.Comite("tec", "Técnico", "A1"))));
         assertEquals(4, s.listarMembros().size()); // nada mudou
+    }
+
+    @Test
+    void coordenadorDeComiteNaoPodeSerPromovidoSemSubstituicao() {
+        SistemaIEEE s = novoSistema();
+        s.criarComite("P1", "tec", "Técnico", "C1");
+        assertThrows(IllegalStateException.class, () -> s.promover("P1", "C1"));
+        assertTrue(s.ehCoordenador("C1"));
+        assertTrue(s.ehCoordenadorDoComite("C1", "tec"));
+    }
+
+    @Test
+    void arquivoComGestaoInvalidaNaoTrocaMembrosEmUso() throws Exception {
+        SistemaIEEE origem = novoSistema();
+        origem.criarComite("P1", "tec", "Técnico", "C1");
+        ArrayList<Presenca> presencas = new ArrayList<>();
+        presencas.add(new Presenca(99, "A1", SituacaoPresenca.PRESENTE));
+        DadosGestao dadosInvalidos = new DadosGestao(new ArrayList<>(), new ArrayList<>(), presencas);
+        Path arquivo = diretorio.resolve("invalido.dat");
+        try (ObjectOutputStream saida = new ObjectOutputStream(Files.newOutputStream(arquivo))) {
+            saida.writeObject(new DadosSistema(origem.listarMembros(), origem.listarComites(), dadosInvalidos));
+        }
+        SistemaIEEE destino = new SistemaIEEE();
+        destino.cadastrarPresidenteInicial("Antigo", "P0", "", "", HOJE);
+        ContextoGestao contexto = new ContextoGestao(new MembroGatewayImpl(destino), new ComiteGatewayImpl(destino));
+        assertThrows(java.io.IOException.class, () -> ArmazenamentoArquivo.carregar(arquivo.toString(), destino, contexto));
+        assertTrue(destino.existeMembro("P0"));
+        assertFalse(destino.existeMembro("P1"));
+        assertTrue(contexto.obterDados().getDemandas().isEmpty());
     }
 }

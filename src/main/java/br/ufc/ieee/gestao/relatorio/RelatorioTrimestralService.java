@@ -4,6 +4,7 @@ import br.ufc.ieee.gestao.modelo.Demanda;
 import br.ufc.ieee.gestao.modelo.Presenca;
 import br.ufc.ieee.gestao.modelo.Reuniao;
 import br.ufc.ieee.gestao.modelo.SituacaoPresenca;
+import br.ufc.ieee.gestao.integracao.ComiteGateway;
 import br.ufc.ieee.gestao.servico.GestaoDemandasService;
 import br.ufc.ieee.gestao.servico.GestaoReunioesService;
 import java.time.LocalDate;
@@ -16,10 +17,16 @@ import java.util.Map;
 public class RelatorioTrimestralService {
     private final GestaoDemandasService demandas;
     private final GestaoReunioesService reunioes;
+    private final ComiteGateway comites;
 
     public RelatorioTrimestralService(GestaoDemandasService demandas, GestaoReunioesService reunioes) {
+        this(demandas, reunioes, null);
+    }
+
+    public RelatorioTrimestralService(GestaoDemandasService demandas, GestaoReunioesService reunioes, ComiteGateway comites) {
         this.demandas = demandas;
         this.reunioes = reunioes;
+        this.comites = comites;
     }
 
     public RelatorioTrimestral gerar(String matriculaCoordenador, String idComite, LocalDate inicio, LocalDate fim, LocalDate hoje) {
@@ -46,6 +53,11 @@ public class RelatorioTrimestralService {
         }
         List<Reuniao> reunioesDoPeriodo = reunioes.listarDoComiteNoPeriodo(idComite, inicio, dataConsulta);
         Map<String, List<Presenca>> porMembro = new HashMap<>();
+        if (comites != null) {
+            for (String matricula : comites.listarMembros(idComite)) {
+                porMembro.put(matricula, new ArrayList<>());
+            }
+        }
         for (Reuniao reuniao : reunioesDoPeriodo) {
             for (Presenca presenca : reunioes.listarPresencas(reuniao.getId())) {
                 String matricula = presenca.getMatriculaMembro();
@@ -59,7 +71,6 @@ public class RelatorioTrimestralService {
             frequencias.add(frequencia(matricula, porMembro.get(matricula)));
         }
         frequencias.sort((a, b) -> a.matricula().compareTo(b.matricula()));
-        // Fazer depois (Tamiris): obter os membros do comite para incluir quem ainda nao tem presenca lancada.
         return new RelatorioTrimestral(idComite, inicio, fim, dataConsulta, criadas, concluidas, atrasadas, frequencias, feedbacks);
     }
 

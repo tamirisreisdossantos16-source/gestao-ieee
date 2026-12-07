@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * Dados da parte de Renan que precisam ser integrados ao arquivo geral.
- * Fazer depois (Tamiris): combinar o formato de armazenamento com o arquivo do sistema.
+ * Incluídos no arquivo geral junto com os membros e comitês.
  * Arquivos antigos com estados em enum precisam de conversão antes de serem carregados.
  */
 public class DadosGestao implements Serializable {

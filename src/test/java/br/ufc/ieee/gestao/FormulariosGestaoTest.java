@@ -3,6 +3,12 @@ package br.ufc.ieee.gestao;
 import br.ufc.ieee.gestao.integracao.ComiteGateway;
 import br.ufc.ieee.gestao.integracao.MembroGateway;
 import br.ufc.ieee.gestao.interfacegrafica.TelaGestao;
+import br.ufc.ieee.gestao.interfacegrafica.JanelaPrincipal;
+import br.ufc.ieee.gestao.integracao.ContextoGestao;
+import br.ufc.ieee.gestao.integracao.MembroGatewayImpl;
+import br.ufc.ieee.gestao.integracao.ComiteGatewayImpl;
+import br.ufc.ieee.gestao.persistencia.ArmazenamentoArquivo;
+import br.ufc.ieee.gestao.servico.SistemaIEEE;
 import br.ufc.ieee.gestao.modelo.SituacaoPresenca;
 import br.ufc.ieee.gestao.modelo.StatusDemanda;
 import br.ufc.ieee.gestao.relatorio.RelatorioTrimestralService;
@@ -24,6 +30,7 @@ import javax.swing.JButton;
 import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
 import javax.swing.JTextField;
+import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import org.junit.jupiter.api.Test;
@@ -42,9 +49,72 @@ class FormulariosGestaoTest {
     };
     private final ComiteGateway comites = new ComiteGateway() {
         public boolean existe(String id) { return "c".equals(id); }
+        public java.util.List<String> listarMembros(String id) { return new java.util.ArrayList<>(); }
         public boolean membroPertenceAoComite(String matricula, String id) { return existe(id) && membros.existe(matricula); }
         public boolean ehCoordenadorDoComite(String matricula, String id) { return existe(id) && membros.ehCoordenador(matricula); }
     };
+
+    @Test
+    void integraLoginCadastrosDemandasEArquivo() throws Exception {
+        assumeFalse(GraphicsEnvironment.isHeadless(), "Teste requer ambiente grafico.");
+        String arquivo = diretorio.resolve("sistema.dat").toString();
+        JanelaPrincipal[] principal = new JanelaPrincipal[1];
+        SwingUtilities.invokeAndWait(() -> {
+            principal[0] = new JanelaPrincipal(arquivo);
+            String data = LocalDate.now().toString();
+            executar(principal[0], "Cadastrar primeiro presidente", (Object) new String[]{"Presidente", "P1", "", "", data});
+            executar(principal[0], "Entrar", "P1");
+            assertTrue(encontrarBotao(principal[0], "Cadastrar membro").getParent().isVisible());
+            executar(principal[0], "Cadastrar membro", "Coordenador", new String[]{"Coord", "C1", "", "", data});
+            executar(principal[0], "Cadastrar membro", "Assessor", new String[]{"Ana", "A1", "", "", data});
+            executar(principal[0], "Criar comitê", (Object) new String[]{"tec", "Técnico", "C1"});
+            executar(principal[0], "Adicionar membro ao comitê", (Object) new String[]{"tec", "A1"});
+            executar(principal[0], "Entrar", "C1");
+            executar(principal[0], "Abrir demandas e reuniões", "SELECIONAR_COMITE");
+        });
+        SwingUtilities.invokeAndWait(() -> {
+            TelaGestao tela = encontrarTela();
+            assertNotNull(tela);
+            executar(tela, "Criar demanda", (Object) new String[]{"A1", "Organizar", "Reservar sala", LocalDate.now().plusDays(7).toString()});
+            executar(principal[0], "Entrar", "A1");
+            assertFalse(encontrarBotao(principal[0], "Cadastrar membro").getParent().isVisible());
+            executar(principal[0], "Abrir demandas e reuniões", "SELECIONAR_COMITE");
+        });
+        SwingUtilities.invokeAndWait(() -> {
+            TelaGestao tela = encontrarTela();
+            assertNotNull(tela);
+            executar(tela, "Entregar demanda", "1");
+            executar(principal[0], "Entrar", "C1");
+            executar(principal[0], "Abrir demandas e reuniões", "SELECIONAR_COMITE");
+        });
+        SwingUtilities.invokeAndWait(() -> {
+            TelaGestao tela = encontrarTela();
+            assertNotNull(tela);
+            executar(tela, "Concluir com feedback", (Object) new String[]{"1", "Tudo certo"});
+            encontrarBotao(principal[0], "Sair da conta").doClick();
+            principal[0].dispose();
+        });
+        SistemaIEEE sistema = new SistemaIEEE();
+        ContextoGestao contexto = new ContextoGestao(new MembroGatewayImpl(sistema), new ComiteGatewayImpl(sistema));
+        assertTrue(ArmazenamentoArquivo.carregar(arquivo, sistema, contexto));
+        assertTrue(sistema.membroPertenceAoComite("A1", "tec"));
+        assertEquals("Tudo certo", contexto.obterDados().getDemandas().get(0).getFeedback());
+        assertEquals(StatusDemanda.CONCLUIDA, contexto.obterDados().getDemandas().get(0).getStatus());
+        JanelaPrincipal[] reaberta = new JanelaPrincipal[1];
+        SwingUtilities.invokeAndWait(() -> {
+            reaberta[0] = new JanelaPrincipal(arquivo);
+            executar(reaberta[0], "Entrar", "C1");
+            executar(reaberta[0], "Abrir demandas e reuniões", "SELECIONAR_COMITE");
+        });
+        SwingUtilities.invokeAndWait(() -> {
+            TelaGestao tela = encontrarTela();
+            assertNotNull(tela);
+            encontrarBotao(tela, "Listar demandas").doClick();
+            assertTrue(encontrarTexto(tela).getText().contains("Feedback: Tudo certo"));
+            encontrarBotao(reaberta[0], "Sair da conta").doClick();
+            reaberta[0].dispose();
+        });
+    }
 
     @Test
     void preencheFormulariosDeDemandasReunioesEPresenca() throws Exception {
@@ -102,7 +172,7 @@ class FormulariosGestaoTest {
     }
 
     // O Timer responde aos diálogos Swing como uma pessoa preenchendo os campos.
-    private void executar(TelaGestao tela, String nomeBotao, Object... respostas) {
+    private void executar(Container tela, String nomeBotao, Object... respostas) {
         JButton botao = encontrarBotao(tela, nomeBotao);
         assertNotNull(botao, nomeBotao);
         int[] indice = {0};
@@ -140,6 +210,10 @@ class FormulariosGestaoTest {
                         for (int i = 0; i < valores.length; i++) campos.get(i).setText(valores[i]);
                         indice[0]++;
                         painel.setValue(JOptionPane.OK_OPTION);
+                    } else if ("SELECIONAR_COMITE".equals(resposta)) {
+                        painel.setInputValue(painel.getSelectionValues()[0]);
+                        indice[0]++;
+                        painel.setValue(JOptionPane.OK_OPTION);
                     } else if ("CANCELAR".equals(resposta)) {
                         indice[0]++;
                         painel.setValue(JOptionPane.CANCEL_OPTION);
@@ -164,6 +238,24 @@ class FormulariosGestaoTest {
         try { botao.doClick(); } finally { timer.stop(); }
         assertNull(erro[0]);
         assertEquals(respostas.length, indice[0], "Todos os diálogos devem ser preenchidos.");
+    }
+
+    private TelaGestao encontrarTela() {
+        for (Window janela : Window.getWindows()) {
+            if (janela instanceof TelaGestao && janela.isShowing()) return (TelaGestao) janela;
+        }
+        return null;
+    }
+
+    private JTextArea encontrarTexto(Container painel) {
+        for (Component componente : painel.getComponents()) {
+            if (componente instanceof JTextArea) return (JTextArea) componente;
+            if (componente instanceof Container) {
+                JTextArea encontrado = encontrarTexto((Container) componente);
+                if (encontrado != null) return encontrado;
+            }
+        }
+        return null;
     }
 
     private void coletarCampos(Container painel, List<JTextField> campos) {

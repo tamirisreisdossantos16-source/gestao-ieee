@@ -18,6 +18,7 @@ class ContextoGestaoTest {
         };
         ComiteGateway comites = new ComiteGateway() {
             public boolean existe(String id) { return "comite".equals(id); }
+            public java.util.List<String> listarMembros(String id) { return new java.util.ArrayList<>(); }
             public boolean membroPertenceAoComite(String matricula, String id) { return "comite".equals(id); }
             public boolean ehCoordenadorDoComite(String matricula, String id) { return "coord".equals(matricula) && "comite".equals(id); }
         };

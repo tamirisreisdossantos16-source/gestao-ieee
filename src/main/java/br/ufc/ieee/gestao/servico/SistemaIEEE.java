@@ -74,6 +74,9 @@ public class SistemaIEEE {
     /** RN08: só o Presidente promove. O objeto é substituído por um novo, a matrícula continua a mesma. */
     public synchronized Membro promover(String matriculaAutor, String matricula) {
         exigirAdministrador(matriculaAutor);
+        if (coordenaAlgumComite(matricula)) {
+            throw new IllegalStateException("Defina outro coordenador no comitê antes de promover este membro.");
+        }
         Membro novo = buscar(matricula).promovido();
         membros.put(matricula, novo);
         return novo;

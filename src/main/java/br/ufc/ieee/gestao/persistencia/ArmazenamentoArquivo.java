@@ -1,6 +1,8 @@
 package br.ufc.ieee.gestao.persistencia;
 
 import br.ufc.ieee.gestao.integracao.ContextoGestao;
+import br.ufc.ieee.gestao.integracao.MembroGatewayImpl;
+import br.ufc.ieee.gestao.integracao.ComiteGatewayImpl;
 import br.ufc.ieee.gestao.servico.SistemaIEEE;
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -41,6 +43,12 @@ public final class ArmazenamentoArquivo {
             if (!(lido instanceof DadosSistema)) throw new IOException("Arquivo do sistema inválido.");
             DadosSistema dados = (DadosSistema) lido;
             try {
+                // Valida ambas as partes antes de alterar o sistema em uso.
+                SistemaIEEE sistemaTemporario = new SistemaIEEE();
+                sistemaTemporario.restaurar(dados.getMembros(), dados.getComites());
+                ContextoGestao contextoTemporario = new ContextoGestao(
+                        new MembroGatewayImpl(sistemaTemporario), new ComiteGatewayImpl(sistemaTemporario));
+                contextoTemporario.restaurarDados(dados.getGestao());
                 sistema.restaurar(dados.getMembros(), dados.getComites());
                 contexto.restaurarDados(dados.getGestao());
             } catch (IllegalArgumentException | NullPointerException e) {
